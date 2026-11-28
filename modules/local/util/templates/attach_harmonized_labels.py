@@ -107,7 +107,13 @@ if __name__ == "__main__":
                 log.warning(f"column {col} not in mapping, keeping original name")
                 new_columns[col] = col
         
-        adata.uns['cell_type_composition'] = comp_df.rename(columns=new_columns)
+        comp_df = comp_df.rename(columns=new_columns)
+        # several patterns can map to one harmonized type; merge them by summing proportions
+        if comp_df.columns.duplicated().any():
+            dups = comp_df.columns[comp_df.columns.duplicated()].unique().tolist()
+            log.warning(f"multiple patterns mapped to the same harmonized type, summing columns: {dups}")
+            comp_df = comp_df.T.groupby(level=0, sort=False).sum().T
+        adata.uns['cell_type_composition'] = comp_df
         log.info(f"updated cell_type_composition columns to: {list(adata.uns['cell_type_composition'].columns)}")
 
     # save output
