@@ -114,6 +114,11 @@
                                     "title": "CoGAPS number of iterations",
                                     "default": 100
                                 },
+                                "cogaps_sparse": {
+                                    "type": "boolean",
+                                    "title": "CoGAPS sparse optimization",
+                                    "default": true
+                                },
                                 "harmonize": {
                                     "type": "boolean",
                                     "title": "Harmonize CoGAPS cell types across samples",
