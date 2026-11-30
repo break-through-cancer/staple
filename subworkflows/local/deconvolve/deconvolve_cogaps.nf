@@ -25,8 +25,15 @@ workflow COGAPS {
     COGAPS_ADATA2DGC(ch_adata)
     versions = versions.mix(COGAPS_ADATA2DGC.out.versions)
 
-    // drop native preprocess dgCMatrix: we preprocess outside of COGAPS main workflow
-    ch_input = COGAPS_ADATA2DGC.out.dgCMatrix
+
+    // drop preprocess dgCMatrix we preprocess outside of COGAPS main workflow
+    ch_preprocess = COGAPS_ADATA2DGC.out.dgCMatrix
+      .map { it -> tuple(it[0], it[1]) }
+
+    COGAPS_PREPROCESS(ch_preprocess)
+    versions = versions.mix(COGAPS_PREPROCESS.out.versions)
+
+    ch_input = COGAPS_PREPROCESS.out.dgCMatrix
       .map { it -> tuple(it[0], it[1]) }
       .combine(ch_cparams)
 

@@ -33,7 +33,7 @@
                     "drop_prefix":{
                         "type": "string",
                         "title": "Prefix to drop from gene names. Can be comma-separated for multiple prefixes",
-                        "default": ""
+                        "default": "MT-"
                     }
                 }
             },
@@ -103,11 +103,6 @@
                                     "type": "boolean",
                                     "title": "Run CoGAPS",
                                     "default": false
-                                },
-                                "cogaps_npatterns": {
-                                    "type": "string",
-                                    "title": "CoGAPS number of patterns (comma-separated list to run several, e.g. '5,10')",
-                                    "default": "5"
                                 },
                                 "cogaps_niterations": {
                                     "type": "integer",
