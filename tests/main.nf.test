@@ -446,6 +446,8 @@ nextflow_pipeline {
                 input = "../../../tests/data/samplesheets/reference-free-test.csv"
                 max_memory = "8.GB"
                 max_cpus = 4
+                min_nnz_in_rows = 1
+                min_nnz_in_cols = 1
                 outdir = "output"
                 deconvolve {
                     bayestme = false
