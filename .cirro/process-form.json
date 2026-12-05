@@ -33,7 +33,7 @@
                     "drop_prefix":{
                         "type": "string",
                         "title": "Prefix to drop from gene names. Can be comma-separated for multiple prefixes",
-                        "default": ""
+                        "default": "MT-"
                     }
                 }
             },
@@ -102,6 +102,21 @@
                                 "run_cogaps": {
                                     "type": "boolean",
                                     "title": "Run CoGAPS",
+                                    "default": false
+                                },
+                                "cogaps_niterations": {
+                                    "type": "integer",
+                                    "title": "CoGAPS number of iterations",
+                                    "default": 100
+                                },
+                                "cogaps_sparse": {
+                                    "type": "boolean",
+                                    "title": "CoGAPS sparse optimization",
+                                    "default": true
+                                },
+                                "harmonize": {
+                                    "type": "boolean",
+                                    "title": "Harmonize CoGAPS cell types across samples",
                                     "default": false
                                 }
                             }

@@ -77,6 +77,12 @@ def prepare_samplesheet(ds: PreprocessDataset) -> pd.DataFrame:
     for k in to_remove:
         ds.remove_param(k)
 
+    # CoGAPS expects sparse as an integer flag, the Cirro form provides a boolean
+    if 'sparse' in ds.params:
+        sparse = ds.params['sparse']
+        ds.remove_param('sparse')
+        ds.add_param('sparse', int(str(sparse).lower() in ('true', '1')))
+
     ds.add_param("input", "cirro-samplesheet.csv")
 
     # Log the samplesheet
