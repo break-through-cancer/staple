@@ -1,0 +1,102 @@
+nextflow_workflow {
+    name "Test CoGAPS workflow input formats"
+    script "subworkflows/local/deconvolve/deconvolve_cogaps.nf"
+    workflow "COGAPS"
+
+    test("Convert preprocessed inputs to Matrix Market by default") {
+        tag "process"
+        tag "cogaps"
+
+        when {
+            params {
+                max_memory = "8.GB"
+                max_cpus = 2
+                npatterns = "2"
+                niterations = 20
+                min_nnz_in_rows = 1
+                min_nnz_in_cols = 1
+                n_top_genes = 60
+                outdir = "output"
+            }
+            workflow {
+                """
+                input[0] = channel.of(
+                    tuple([id: "sample1"], file("${projectDir}/tests/data/adata_matched.h5ad")),
+                    tuple([id: "sample2"], file("${projectDir}/tests/data/adata_matched.h5ad"))
+                )
+                """
+            }
+        }
+
+        then {
+            assert workflow.success
+            assert workflow.out.ch_deconvolved.collect { it[0].id }.sort() == ["sample1", "sample2"]
+            assert workflow.out.feature_patterns.size() == 2
+            assert workflow.out.versions.any { path(it).text.contains("COGAPS_RDS2MTX") }
+            assert workflow.out.ch_deconvolved.every {
+                def lines = path(it[1]).text.readLines()
+                lines.size() == 675 && lines[1].startsWith('"s_016um_00052_00082-1",')
+            }
+            assert workflow.out.feature_patterns.every {
+                def lines = path(it[1]).text.readLines()
+                lines.size() == 61 && lines[1].startsWith('"ENSG00000175084",')
+            }
+        }
+    }
+
+    test("Allow the legacy RDS input path") {
+        tag "process"
+        tag "cogaps"
+
+        when {
+            params {
+                max_memory = "8.GB"
+                max_cpus = 2
+                npatterns = "2"
+                niterations = 20
+                min_nnz_in_rows = 1
+                min_nnz_in_cols = 1
+                n_top_genes = 60
+                convert_to_mtx = false
+                outdir = "output"
+            }
+            workflow {
+                """
+                input[0] = channel.of(tuple([id: "sample"], file("${projectDir}/tests/data/adata_matched.h5ad")))
+                """
+            }
+        }
+
+        then {
+            assert workflow.success
+            assert workflow.out.ch_deconvolved.size() == 1
+            assert workflow.out.feature_patterns.size() == 1
+            assert !workflow.out.versions.any { path(it).text.contains("COGAPS_RDS2MTX") }
+            def cellTypes = path(workflow.out.ch_deconvolved[0][1]).text.readLines()
+            def patterns = path(workflow.out.feature_patterns[0][1]).text.readLines()
+            assert cellTypes.size() == 675 && cellTypes[1].startsWith('"s_016um_00052_00082-1",')
+            assert patterns.size() == 61 && patterns[1].startsWith('"ENSG00000175084",')
+        }
+    }
+
+    test("Reject invalid conversion settings") {
+        tag "process"
+        tag "cogaps"
+
+        when {
+            params {
+                convert_to_mtx = "invalid"
+            }
+            workflow {
+                """
+                input[0] = channel.empty()
+                """
+            }
+        }
+
+        then {
+            assert workflow.failed
+            assert workflow.stdout.contains("convert_to_mtx must be true or false")
+        }
+    }
+}

@@ -142,6 +142,10 @@ nextflow run break-through-cancer/staple \
    --analyze.<spacemarkers/squidpy> \
 ```
 
+CoGAPS converts the preprocessed expression matrix to Matrix Market format by
+default, avoiding a dense matrix allocation in R. To use the previous RDS input
+path instead, pass `--convert_to_mtx false`.
+
 Control SpaceMarkers:
 ```bash
 --sm_directed <true/false> \

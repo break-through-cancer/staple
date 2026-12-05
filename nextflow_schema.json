@@ -344,6 +344,11 @@
             "type": "integer",
             "default": 0
         },
+        "convert_to_mtx": {
+            "type": "boolean",
+            "default": true,
+            "description": "Convert the preprocessed CoGAPS input to Matrix Market format to avoid dense allocation in R."
+        },
         "seed": {
             "type": "integer",
             "default": 42

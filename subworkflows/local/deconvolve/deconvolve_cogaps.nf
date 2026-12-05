@@ -1,7 +1,8 @@
 
 include { COGAPS_ADATA2DGC;
           COGAPS as COGAPS_MAIN;
-          COGAPS_PREPROCESS } from '../../../modules/local/cogaps/main'
+          COGAPS_PREPROCESS;
+          COGAPS_RDS2MTX } from '../../../modules/local/cogaps/main'
 include { CELL_TYPES_FROM_COGAPS as COGAPS_CELL_TYPES } from '../../../modules/local/util/'
 
 workflow COGAPS {
@@ -9,6 +10,10 @@ workflow COGAPS {
         ch_adata // channel of [meta, adata]
 
     main:
+
+    def convertToMtx = params.convert_to_mtx.toString().toLowerCase()
+    if (!(convertToMtx in ['true', 'false']))
+        error "convert_to_mtx must be true or false"
 
     def patterns = params.npatterns.toString().split(',').collect { it -> it.trim() }.findAll { it }.collect { it -> it.toInteger() }
     ch_patterns = channel.from(patterns)
@@ -33,9 +38,18 @@ workflow COGAPS {
     COGAPS_PREPROCESS(ch_preprocess)
     versions = versions.mix(COGAPS_PREPROCESS.out.versions)
 
-    ch_input = COGAPS_PREPROCESS.out.dgCMatrix
-      .map { it -> tuple(it[0], it[1]) }
-      .combine(ch_cparams)
+    if (convertToMtx == 'true') {
+        COGAPS_RDS2MTX(COGAPS_PREPROCESS.out.dgCMatrix,
+            file("${projectDir}/modules/local/cogaps/inst/scripts/rdsToMtx.R"))
+        versions = versions.mix(COGAPS_RDS2MTX.out.versions)
+        ch_input = COGAPS_RDS2MTX.out.mtx
+          .map { meta, data, genes, barcodes -> tuple(meta, [data, genes, barcodes]) }
+    } else {
+        ch_input = COGAPS_PREPROCESS.out.dgCMatrix
+          .map { meta, data -> tuple(meta, [data]) }
+    }
+
+    ch_input = ch_input.combine(ch_cparams)
 
     COGAPS_MAIN(ch_input)
     versions = versions.mix(COGAPS_MAIN.out.versions)
