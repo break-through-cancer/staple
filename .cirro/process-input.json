@@ -14,7 +14,8 @@
         "spacemarkers": "$.dataset.params.interact.run_spacemarkers",
         "squidpy": "$.dataset.params.interact.run_squidpy",
         "xsample": "$.dataset.params.xsample.run_xsample",
-        "spotlight": "$.dataset.params.xsample.spotlight"
+        "spotlight": "$.dataset.params.xsample.spotlight",
+        "cell_type_col": "$.dataset.params.deconvolution.cell_type_col"
     },
     "sq_gr_ligrec_interactions_params": "$.dataset.params.spatial.sq_gr_ligrec_interactions_params",
     "sq_gr_co_occurrence_interval": "$.dataset.params.spatial.sq_gr_co_occurrence_interval",

@@ -547,15 +547,27 @@ if __name__ == '__main__':
     if spotlight:
         spotlight = [s.strip() for s in spotlight.split(',')]
     mqc_decimals = int("${params.analyze.mqc_decimals}")
-
-    adata_paths = collected.split(" ")
-    adatas = [ad.read_h5ad(path, backed="r") for path in adata_paths]
+    cell_type_col = "${params.analyze.cell_type_col}"    # make this the cell_type if supplied
 
     #place all csv and mqc reports here
     reports_dir = "reports"
     os.makedirs(reports_dir, exist_ok=True)
     mqc_reports_dir = "reports/mqc"
     os.makedirs(mqc_reports_dir, exist_ok=True)
+    
+    # read in all anndata objects and handle custom cell type column if specified
+    adata_paths = collected.split(" ")
+    adatas = [ad.read_h5ad(path, backed="r") for path in adata_paths]
+    
+    if cell_type_col != 'cell_type':
+        log.warning(f"Using custom cell type column: {cell_type_col}")
+        for ad in adatas:
+            if cell_type_col not in ad.obs.columns:
+                raise ValueError(f"Custom cell type column '{cell_type_col}' not found in adata.obs.columns")
+            if 'cell_type' in ad.obs.columns:
+                log.warning(f"Adding 'prev' to existing 'cell_type' in favor of custom column '{cell_type_col}'")
+                ad.obs.rename(columns={'cell_type': f'cell_type_prev'}, inplace=True)
+                ad.obs['cell_type'] = ad.obs[cell_type_col]
 
     # generate neighbors report - do not apply splotlight for generic reports
     try:

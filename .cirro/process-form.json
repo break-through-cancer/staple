@@ -107,6 +107,15 @@
                             }
                         }
                     }
+                },
+                "else":{
+                    "properties": {
+                        "cell_type_col":{
+                            "type": "string",
+                            "title": "Column name in the dataset that contains the cell type labels",
+                            "default": "cell_type"
+                        }
+                    }
                 }
             },
             "interact":{
