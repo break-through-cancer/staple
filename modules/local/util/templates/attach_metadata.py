@@ -44,6 +44,20 @@ adata = ad.read_h5ad(adata_path)
 to_object_strings(adata.obs, "obs")
 to_object_strings(adata.var, "var")
 
+#when deconvolution is skipped, downstream steps (QC counts, squidpy) read obs['cell_type'];
+#make the user's cell type column that column, once, here where every sample enters
+skip_deconvolution = "${params.deconvolve.skip}".lower() == "true"
+cell_type_col = "${params.analyze.cell_type_col}"
+if skip_deconvolution and cell_type_col not in ("", "null", "cell_type"):
+    if cell_type_col not in adata.obs.columns:
+        raise ValueError(f"cell type column '{cell_type_col}' not found in adata.obs: {adata.obs.columns.tolist()}")
+    if "cell_type" in adata.obs.columns:
+        log.warning(f"keeping existing 'cell_type' as 'cell_type_prev' in favor of '{cell_type_col}'")
+        adata.obs["cell_type_prev"] = adata.obs["cell_type"]
+    log.info(f"using '{cell_type_col}' as cell_type")
+    adata.obs["cell_type"] = adata.obs[cell_type_col].astype("category")
+    adata.uns["staple_cell_type_col"] = cell_type_col
+
 #parse groovy meta map to dict, example map: metadata="[response:, id:sample1]"
 flist = metadata.replace("[","").replace("]","").strip()
 fdict = {x.split(":",1)[0].strip():x.split(":",1)[1].strip() for x in flist.split(",")}

@@ -562,6 +562,9 @@ if __name__ == '__main__':
     if cell_type_col != 'cell_type':
         log.warning(f"Using custom cell type column: {cell_type_col}")
         for adata in adatas:
+            if adata.uns.get('staple_cell_type_col') == cell_type_col:
+                # already made cell_type when the sample was loaded (ADATA_ADD_METADATA)
+                continue
             if cell_type_col not in adata.obs.columns:
                 raise ValueError(f"Custom cell type column '{cell_type_col}' not found in adata.obs.columns")
             if 'cell_type' in adata.obs.columns:
