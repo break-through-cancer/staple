@@ -36,6 +36,7 @@ nextflow_process{
                     xsample = true
                     filter = 0.99
                     show_top = 100
+                    cell_type_col = 'custom'
                 }
             }
             process {

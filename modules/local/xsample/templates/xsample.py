@@ -561,13 +561,14 @@ if __name__ == '__main__':
     
     if cell_type_col != 'cell_type':
         log.warning(f"Using custom cell type column: {cell_type_col}")
-        for ad in adatas:
-            if cell_type_col not in ad.obs.columns:
+        for adata in adatas:
+            if cell_type_col not in adata.obs.columns:
                 raise ValueError(f"Custom cell type column '{cell_type_col}' not found in adata.obs.columns")
-            if 'cell_type' in ad.obs.columns:
+            if 'cell_type' in adata.obs.columns:
                 log.warning(f"Adding 'prev' to existing 'cell_type' in favor of custom column '{cell_type_col}'")
-                ad.obs.rename(columns={'cell_type': f'cell_type_prev'}, inplace=True)
-                ad.obs['cell_type'] = ad.obs[cell_type_col]
+                adata.obs.rename(columns={'cell_type': f'cell_type_prev'}, inplace=True)
+
+            adata.obs['cell_type'] = adata.obs[cell_type_col]
 
     # generate neighbors report - do not apply splotlight for generic reports
     try:

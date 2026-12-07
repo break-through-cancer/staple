@@ -115,10 +115,13 @@ def make_one_adata(n=25, m=1000, pct_mito=0.1, sample_id='sample',
     # add centrality measures
     sq.gr.centrality_scores(adata, cluster_key=cell_type_col)
 
+    for report in ('interactions', 'co_occurrence', 'centrality_scores'):
+        adata.uns[f'cell_type_{report}'] = adata.uns[f'{cell_type_col}_{report}']
+
     return adata
 
 
-def make_many_adata(num_adatas=2, n=25, m=1000, pct_mito=0.1, with_metadata=True, seeds=None):
+def make_many_adata(num_adatas=2, n=25, m=1000, pct_mito=0.1, with_metadata=True, seeds=None, cell_type_col='cell_type'):
     adatas = []
     if seeds is None:
         seeds = np.random.randint(0, 10000, size=num_adatas)  # different seed for each adata
@@ -127,7 +130,8 @@ def make_many_adata(num_adatas=2, n=25, m=1000, pct_mito=0.1, with_metadata=True
             raise ValueError("Length of seeds must match num_adatas")
     for i in range(num_adatas):
         adata = make_one_adata(n=n, m=m, pct_mito=pct_mito, sample_id=f'sample_{i}',
-                               with_metadata=with_metadata, na_pct=0.1, seed=seeds[i])
+                               with_metadata=with_metadata, na_pct=0.1, seed=seeds[i],
+                               cell_type_col=cell_type_col)
         adatas.append(adata)
     return adatas
 
@@ -145,7 +149,8 @@ if __name__ == "__main__":
 
     # compose adatas
     adatas = make_many_adata(num_adatas=int(num_adatas), n=25, m=1000,
-                             pct_mito=0.1, with_metadata=with_metadata, seeds=seeds)
+                             pct_mito=0.1, with_metadata=with_metadata, seeds=seeds,
+                             cell_type_col=cell_type_col)
 
     # compose samplesheet from added metadata fields
     samplesheet = pd.DataFrame([adata.obs.iloc[0] for adata in adatas])
