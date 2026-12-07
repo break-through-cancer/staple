@@ -34,6 +34,7 @@ nextflow_process{
                 max_memory = '8 GB'
                 analyze{
                     xsample = true
+                    cell_type_col = 'custom'
                     filter = 0.99
                     show_top = 100
                     cell_type_col = 'custom'
