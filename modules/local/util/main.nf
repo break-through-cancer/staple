@@ -167,6 +167,7 @@ process QC {
 #!/usr/bin/env python3
 import os
 import anndata as ad
+import numpy as np
 import pandas as pd
 import scanpy as sc
 
@@ -183,7 +184,8 @@ sample = "${meta.id}"
 if outname in ["atlas_input", "adata_input", "adata_output"]:
     adata = ad.read_h5ad(adata_path)
     #basic scanpy qc metrics
-    adata.var["mito"] = adata.var_names.str.startswith("MT-")
+    #plain numpy bool: nullable-string var_names give a pandas BooleanArray, which scipy cannot index with
+    adata.var["mito"] = np.asarray(adata.var_names.str.startswith("MT-"), dtype=bool)
     qc = sc.pp.calculate_qc_metrics(adata, qc_vars=["mito"], percent_top=None, inplace=False)
     report = pd.DataFrame({
         "Sample": [sample],
