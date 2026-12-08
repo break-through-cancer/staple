@@ -7,6 +7,7 @@ process CREATE_TEST_ADATA {
         val num_adatas
         val with_metadata
         val seeds
+        val cell_type_col
 
     output:
         path "*adata.h5ad",     emit: adata

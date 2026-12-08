@@ -548,14 +548,15 @@ if __name__ == '__main__':
         spotlight = [s.strip() for s in spotlight.split(',')]
     mqc_decimals = int("${params.analyze.mqc_decimals}")
 
-    adata_paths = collected.split(" ")
-    adatas = [ad.read_h5ad(path, backed="r") for path in adata_paths]
-
     #place all csv and mqc reports here
     reports_dir = "reports"
     os.makedirs(reports_dir, exist_ok=True)
     mqc_reports_dir = "reports/mqc"
     os.makedirs(mqc_reports_dir, exist_ok=True)
+    
+    # read in all anndata objects and handle custom cell type column if specified
+    adata_paths = collected.split(" ")
+    adatas = [ad.read_h5ad(path, backed="r") for path in adata_paths]
 
     # generate neighbors report - do not apply splotlight for generic reports
     try:

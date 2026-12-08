@@ -435,4 +435,46 @@ nextflow_pipeline {
         }
     }
 
+    test("Skip deconvolve and use custom cell_type") {
+        tag "pipeline"
+        tag "skip_deconvolve"
+        tag "custom_cell_type"
+
+    when {
+            params {
+                input = "../../../tests/data/samplesheets/skip-deconvolve-custom-celltype.csv"
+                anndata = true
+                deconvolve {
+                    external = false
+                    bayestme = false
+                    cogaps   = false
+                    rctd     = false
+                    skip     = true
+                }
+                analyze {
+                    spacemarkers = false
+                    squidpy = true
+                    xsample = true
+                    cell_type_col = "custom_type"
+                }
+                outdir = "output"
+                max_memory = "4.GB"
+                max_cpus = 2
+            }
+        }
+        then {
+            assertAll (
+                { assert workflow.success
+                  assert file("${outputDir}/multiqc/multiqc_report.html").exists()
+                  assert file("${outputDir}/squidpy").exists()
+                  assert file("${outputDir}/staple").exists()
+                  assert file("${outputDir}/staple/sample_0/staple.h5ad").exists()
+                  assert !file("${outputDir}/rctd").exists()
+                  assert !file("${outputDir}/cogaps").exists()
+                  assert !file("${outputDir}/external").exists()
+                  assert !file("${outputDir}/bayestme").exists()
+                }
+            )
+        }
+    }
 }

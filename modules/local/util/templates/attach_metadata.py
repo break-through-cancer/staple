@@ -1,11 +1,36 @@
 #!/usr/bin/env python
 import anndata as ad
+import pandas as pd
 import os
 import logging
 from importlib.metadata import version
 
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger()
+
+
+def to_object_strings(df, name):
+    """Convert pandas nullable string dtypes to plain object strings, in place.
+
+    AnnData files written with newer pandas/anndata (e.g. by cellconsensus) store
+    obs/var names and text columns as nullable strings. anndata refuses to write
+    those back without an opt-in, and downstream tools expect object strings, so
+    normalise them once here, at the point every sample enters the pipeline.
+    """
+    converted = []
+    if isinstance(df.index.dtype, pd.StringDtype):
+        df.index = pd.Index(df.index.to_numpy(dtype=object, na_value=None), name=df.index.name)
+        converted.append("index")
+    for col in df.columns:
+        dtype = df[col].dtype
+        if isinstance(dtype, pd.StringDtype):
+            df[col] = df[col].to_numpy(dtype=object, na_value=None)
+            converted.append(col)
+        elif isinstance(dtype, pd.CategoricalDtype) and isinstance(dtype.categories.dtype, pd.StringDtype):
+            df[col] = df[col].cat.set_categories(dtype.categories.to_numpy(dtype=object))
+            converted.append(col)
+    if converted:
+        log.info(f"converted nullable strings to object in .{name}: {converted}")
 
 adata_path = "${adata}"
 sample = "${meta.id}"
@@ -16,6 +41,21 @@ os.makedirs(sample, exist_ok=True)
 
 #read inputs
 adata = ad.read_h5ad(adata_path)
+to_object_strings(adata.obs, "obs")
+to_object_strings(adata.var, "var")
+
+#when deconvolution is skipped, downstream steps (QC counts, squidpy, xsample) read obs['cell_type'];
+skip_deconvolution = "${params.deconvolve.skip}".lower() == "true"
+cell_type_col = "${params.analyze.cell_type_col}"
+if skip_deconvolution and cell_type_col not in ("", "null", "cell_type"):
+    if cell_type_col not in adata.obs.columns:
+        raise ValueError(f"cell type column '{cell_type_col}' not found in adata.obs: {adata.obs.columns.tolist()}")
+    if "cell_type" in adata.obs.columns:
+        log.warning(f"keeping existing 'cell_type' as 'cell_type_prev' in favor of '{cell_type_col}'")
+        adata.obs["cell_type_prev"] = adata.obs["cell_type"]
+    log.info(f"using '{cell_type_col}' as cell_type")
+    adata.obs["cell_type"] = adata.obs[cell_type_col].astype("category")
+    adata.uns["staple_cell_type_col"] = cell_type_col
 
 #parse groovy meta map to dict, example map: metadata="[response:, id:sample1]"
 flist = metadata.replace("[","").replace("]","").strip()
