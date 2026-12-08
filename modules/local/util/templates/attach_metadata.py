@@ -44,8 +44,7 @@ adata = ad.read_h5ad(adata_path)
 to_object_strings(adata.obs, "obs")
 to_object_strings(adata.var, "var")
 
-#when deconvolution is skipped, downstream steps (QC counts, squidpy) read obs['cell_type'];
-#make the user's cell type column that column, once, here where every sample enters
+#when deconvolution is skipped, downstream steps (QC counts, squidpy, xsample) read obs['cell_type'];
 skip_deconvolution = "${params.deconvolve.skip}".lower() == "true"
 cell_type_col = "${params.analyze.cell_type_col}"
 if skip_deconvolution and cell_type_col not in ("", "null", "cell_type"):
