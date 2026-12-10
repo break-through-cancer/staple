@@ -96,7 +96,7 @@ nextflow_workflow {
 
         then {
             assert workflow.failed
-            assert workflow.stdout.contains("convert_to_mtx must be true or false")
+            assert (workflow.stdout + workflow.stderr).contains("convert_to_mtx must be true or false")
         }
     }
 }
