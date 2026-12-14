@@ -1,3 +1,19 @@
+process ATLAS_REMAP {
+    tag "$meta.id"
+    label "process_medium"
+    container "ghcr.io/break-through-cancer/btc-containers/scverse@sha256:ed44380c6e6e73fc575b743eba864941c26880053e50c3d70b5c9bfc526c0520"
+
+    input:
+    tuple val(meta), path(adata_sc)
+    output:
+    tuple val(meta), path("${prefix}/atlas_remapped.h5ad"), emit: atlas
+    path "versions.yml", emit: versions
+
+    script:
+    prefix = task.ext.prefix ?: "${meta.id}"
+    template 'atlas_remap.py'
+}
+
 process ATLAS_MATCH {
     //return adata_sc with gene index matching adata_st by gene name or gene id
     tag "$meta.id"
@@ -202,7 +218,9 @@ if outname in ["atlas_input", "adata_input", "adata_output"]:
 if outname in ["atlas_counts", "adata_counts"]:
     #cell type statistics
     adata = ad.read_h5ad(adata_path, backed='r')
-    if "cell_type" in adata.obs.columns:
+    if outname == "atlas_counts" and ${params.ref_scrna_type_map ? 'True' : 'False'}:
+        cell_type_col = "${params.ref_scrna_type_col}"
+    elif "cell_type" in adata.obs.columns:
         cell_type_col = "cell_type"
     else:
         cell_type_col = "${params.ref_scrna_type_col}"

@@ -352,6 +352,11 @@
             "type": "string",
             "default": "cell_type"
         },
+        "ref_scrna_type_map": {
+            "type": "string",
+            "default": "",
+            "description": "JSON object mapping reference cell types to new names; an empty value drops the type."
+        },
         "visium_hd": {
             "type": "string"
         },

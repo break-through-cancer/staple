@@ -1,0 +1,68 @@
+nextflow_workflow {
+    name "Test dataset reference remapping"
+    script "tests/modules/local/util/atlas_remap.nf"
+    workflow "LOAD_DATASET_REMAP_TEST"
+
+    test("Leaves the reference unchanged without a mapping") {
+        tag "process"
+        tag "atlas"
+        tag "util"
+        when {
+            params {
+                anndata = true
+                ref_scrna_type_col = 'custom'
+                max_memory = '4.GB'
+                max_cpus = 1
+            }
+        }
+        then {
+            assert workflow.success
+            assert path(workflow.out.checked.get(0)).text == 'ok'
+        }
+    }
+
+    test("Remaps per-sample atlas and reports the configured column") {
+        tag "process"
+        tag "atlas"
+        tag "util"
+        when {
+            params {
+                anndata = true
+                ref_scrna_type_col = 'custom'
+                ref_scrna_type_map = '{"CD4":"T_cell","CD8":"T_cell","Unknown":"","T cell":"CD4"}'
+                max_memory = '4.GB'
+                max_cpus = 1
+            }
+        }
+        then {
+            assert workflow.success
+            assert path(workflow.out.checked.get(0)).text == 'ok'
+            def report = path(workflow.out.report.get(0)).text
+            assert report.contains('T_cell')
+            assert report.contains('B cell')
+            assert !report.contains('other')
+        }
+    }
+
+    test("Remaps a shared atlas for multiple samples") {
+        tag "process"
+        tag "atlas"
+        tag "util"
+        when {
+            params {
+                anndata = true
+                ref_scrna = "${projectDir}/tests/data/atlas_small.h5ad"
+                ref_scrna_type_col = 'cell_type'
+                ref_scrna_type_map = '{"type A enteroendocrine cell":"endocrine","unknown":""}'
+                max_memory = '4.GB'
+                max_cpus = 1
+            }
+        }
+        then {
+            assert workflow.success
+            assert workflow.out.checked.size() == 2
+            assert workflow.out.report.size() == 1
+            assert workflow.out.report.every { path(it).text.contains('endocrine') }
+        }
+    }
+}

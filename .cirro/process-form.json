@@ -79,6 +79,12 @@
                                     "type": "string",
                                     "title": "Column name in the reference scRNA-seq dataset that contains the cell type labels",
                                     "default": "cell_type"
+                                },
+                                "type_map_scrna": {
+                                    "type": "string",
+                                    "title": "Reference cell type mapping (JSON)",
+                                    "description": "Map original labels to new labels, e.g. {\"CD4\":\"T cell\",\"Unknown\":\"\"}. Empty values drop cells; unlisted labels stay unchanged. Missing annotations are dropped when a mapping is supplied.",
+                                    "default": ""
                                 }
                             }
                         },

@@ -1,0 +1,74 @@
+nextflow_workflow {
+    name "Test atlas remapping"
+    script "tests/modules/local/util/atlas_remap.nf"
+    workflow "ATLAS_REMAP_TEST"
+
+    test("Remaps, groups and drops reference cells without changing other data") {
+        tag "process"
+        tag "atlas"
+        tag "util"
+        when {
+            params {
+                ref_scrna_type_col = 'custom'
+                ref_scrna_type_map = '{"CD4":"T_cell","CD8":"T_cell","Unknown":"","T cell":"CD4"}'
+                max_memory = '4.GB'
+                max_cpus = 1
+            }
+        }
+        then {
+            assert workflow.success
+            assert path(workflow.out.checked.get(0)).text == 'ok'
+        }
+    }
+
+    test("Rejects a non-string mapping value") {
+        tag "process"
+        tag "atlas"
+        tag "util"
+        when {
+            params {
+                ref_scrna_type_col = 'custom'
+                ref_scrna_type_map = '{"CD4":null}'
+                max_memory = '4.GB'
+                max_cpus = 1
+            }
+        }
+        then {
+            assert !workflow.success
+        }
+    }
+
+    test("Rejects a missing reference annotation column") {
+        tag "process"
+        tag "atlas"
+        tag "util"
+        when {
+            params {
+                ref_scrna_type_col = 'not_present'
+                ref_scrna_type_map = '{}'
+                max_memory = '4.GB'
+                max_cpus = 1
+            }
+        }
+        then {
+            assert !workflow.success
+        }
+    }
+
+    test("Rejects mappings that remove every reference cell") {
+        tag "process"
+        tag "atlas"
+        tag "util"
+        when {
+            params {
+                ref_scrna_type_col = 'custom'
+                ref_scrna_type_map = '{"CD4":"","CD8":"","B cell":"","Unknown":"","T cell":""}'
+                max_memory = '4.GB'
+                max_cpus = 1
+            }
+        }
+        then {
+            assert !workflow.success
+        }
+    }
+}

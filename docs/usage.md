@@ -108,6 +108,12 @@ nextflow run break-through-cancer/staple \
    --ref_scrna_type_col <cell_type_column_name>
 ```
 
+Optionally remap reference atlas cell types before deconvolution:
+```bash
+   --ref_scrna_type_map '{"CD4": "T cell", "CD8": "T cell", "Unknown": ""}'
+```
+Keys are original labels in `ref_scrna_type_col`; values are their new labels. An empty value drops that type, while labels not listed are unchanged. When a mapping is supplied, cells with missing annotations are also dropped. The mapping applies to shared and per-sample atlases, not spatial cells. Without a mapping, existing behavior is unchanged. RCTD still removes reference types with fewer than 25 cells after remapping.
+
 Run on Xenium:
 ```bash
 nextflow run break-through-cancer/staple \
