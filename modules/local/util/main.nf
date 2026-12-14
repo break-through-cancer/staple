@@ -4,13 +4,12 @@ process ATLAS_REMAP {
     container "ghcr.io/break-through-cancer/btc-containers/scverse@sha256:ed44380c6e6e73fc575b743eba864941c26880053e50c3d70b5c9bfc526c0520"
 
     input:
-    tuple val(meta), path(adata_sc)
+    tuple val(meta), path(adata_sc, stageAs: 'reference_input.h5ad')
     output:
-    tuple val(meta), path("${prefix}/atlas_remapped.h5ad"), emit: atlas
+    tuple val(meta), path("atlas.h5ad"), emit: atlas
     path "versions.yml", emit: versions
 
     script:
-    prefix = task.ext.prefix ?: "${meta.id}"
     template 'atlas_remap.py'
 }
 

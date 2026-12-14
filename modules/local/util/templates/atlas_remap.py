@@ -2,7 +2,6 @@
 import base64
 import json
 import logging
-import os
 from importlib.metadata import version
 
 import anndata as ad
@@ -41,8 +40,7 @@ if __name__ == "__main__":
     adata = ad.read_h5ad("${adata_sc}", backed="r")
     result = remap_atlas(adata, cell_type_col, mapping)
     adata.file.close()
-    os.makedirs("${prefix}", exist_ok=True)
-    result.write_h5ad("${prefix}/atlas_remapped.h5ad", compression="gzip")
+    result.write_h5ad("atlas.h5ad", compression="gzip")
 
     with open("versions.yml", "w") as f:
         f.write("${task.process}:\\n")
