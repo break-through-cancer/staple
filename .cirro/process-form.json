@@ -208,6 +208,11 @@
                         "expression_profile": {
                             "type": "string",
                             "format": "file-path"
+                        },
+                        "contrast": {
+                            "type": "string",
+                            "title": "Contrast group",
+                            "description": "Optional two-level grouping for cross-sample comparison, e.g. responder / non-responder"
                         }
                     },
                     "required": ["sample", "data_directory"]
