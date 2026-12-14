@@ -22,6 +22,7 @@ def remap_atlas(adata, cell_type_col, mapping):
 
     labels = adata.obs[cell_type_col].astype(object)
     missing = labels.isna()
+    labels = labels.where(missing, labels.astype(str))
     drop = labels.isin([key for key, value in mapping.items() if value == ""])
     log.info("Dropping %d cells with missing annotations and %d with mapped empty labels", missing.sum(), drop.sum())
     keep = ~(missing | drop)
