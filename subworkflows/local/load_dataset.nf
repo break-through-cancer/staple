@@ -1,5 +1,6 @@
 include { ATLAS_GET;
           ATLAS_MATCH;
+          ATLAS_REMAP;
           ADATA_FROM_VISIUM;
           ADATA_FROM_VISIUM_HD;
           ADATA_FROM_SEGMENTED_VISIUM;
@@ -74,12 +75,13 @@ workflow LOAD_DATASET {
         // If an atlas has been provided download and prepare it
         if (params.ref_scrna) {
             ATLAS_GET(params.ref_scrna)
-            ch_scrna = ch_input.map{ it -> tuple(it.meta)}
-                .combine(ATLAS_GET.out.atlas)
+            ch_scrna = ATLAS_GET.out.atlas.map { it -> tuple([id:it.baseName], it) }
             versions = versions.mix(ATLAS_GET.out.versions)
 
             ch_report = ch_report.mix(ATLAS_GET.out.atlas.map { it -> tuple([id:it.baseName], it, 'atlas_input') })
-            ch_report = ch_report.mix(ATLAS_GET.out.atlas.map { it -> tuple([id:it.baseName], it, 'atlas_counts') })
+            if (!params.ref_scrna_type_map) {
+                ch_report = ch_report.mix(ATLAS_GET.out.atlas.map { it -> tuple([id:it.baseName], it, 'atlas_counts') })
+            }
 
         } else{
         // Use the matched scrna per sample
@@ -87,8 +89,22 @@ workflow LOAD_DATASET {
             ch_scrna = expression_profiles.filter { it -> it[1]!=null && it[1]!='' && it[1]!=[] }
 
             ch_report = ch_report.mix(ch_scrna.map {it -> tuple(it[0], it[1], 'atlas_input')} )
-            ch_report = ch_report.mix(ch_scrna.map {it -> tuple(it[0], it[1], 'atlas_counts')} )
+            if (!params.ref_scrna_type_map) {
+                ch_report = ch_report.mix(ch_scrna.map {it -> tuple(it[0], it[1], 'atlas_counts')} )
+            }
 
+        }
+
+        if (params.ref_scrna_type_map) {
+            ATLAS_REMAP(ch_scrna)
+            ch_scrna = ATLAS_REMAP.out.atlas
+            versions = versions.mix(ATLAS_REMAP.out.versions)
+            ch_report = ch_report.mix(ch_scrna.map {it -> tuple(it[0], it[1], 'atlas_counts')} )
+        }
+
+        if (params.ref_scrna) {
+            ch_scrna = ch_input.map { it -> tuple(it.meta) }
+                .combine(ch_scrna.map { it -> it[1] })
         }
 
         // attach metadata fields for downstream analysis

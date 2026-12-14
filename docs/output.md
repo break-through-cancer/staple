@@ -26,12 +26,13 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
     - `adata.h5ad`: AnnData object containing the spatial dataset.
 - `atlas/`
   - `<sample>/`
-    - `adata.h5ad`: AnnData object matched to the single-cell reference dataset, if provided.
-  - `atlas.h5ad`: AnnData object containing the single-cell reference dataset, if provided.
+    - `adata_matched.h5ad`: Spatial AnnData object restricted to genes matched to the reference.
+  - `atlas.h5ad`: Remapped reference atlas, when cell type mapping is provided.
+  - `<reference-filename>.h5ad`: Original shared reference atlas, if provided.
 
 </details>
 
-Load dataset uses [spatialdata.io](https://spatialdata.scverse.org/projects/io/en/latest/) to load the spatial dataset and optionally the single-cell reference dataset. The output is converted to AnnData objects and stored in the `adata/` directory. If a single-cell reference dataset is provided, the matched AnnData objects are stored in the `atlas/` directory and the atlas object is stored as `atlas.h5ad`.
+Load dataset uses [spatialdata.io](https://spatialdata.scverse.org/projects/io/en/latest/) to load the spatial dataset and optionally the single-cell reference dataset. The output is converted to AnnData objects and stored in the `adata/` directory. If a single-cell reference dataset is provided, the gene-matched spatial AnnData objects are stored in the `atlas/` directory. If cell type mapping is enabled, the filtered and renamed reference atlas is also stored there. Multiple remapped atlases overwrite the same `atlas/atlas.h5ad` file, so the final file is not guaranteed to correspond to a particular sample. A shared input named `atlas.h5ad` also shares that output path.
 
 ### Deconvolve
 <details markdown="1">

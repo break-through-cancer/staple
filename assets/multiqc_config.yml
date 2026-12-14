@@ -26,7 +26,7 @@ custom_data:
     parent_description: 'Summaries of the input datasets.'
     plot_type: 'table'
     section_name: 'Reference Cell Types'
-    description: 'Summary of the cell types in the atlas. Provides an overview of the diversity and abundance of cell types used as reference in deconvolution.'
+    description: 'Summary of the reference cell types after any configured atlas remapping and filtering.'
   adata:
     parent_name: 'Input Data'
     parent_id: 'inputs'

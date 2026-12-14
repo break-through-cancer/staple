@@ -25,5 +25,6 @@
     "n_cell_types": "$.dataset.params.deconvolution.noref_deconvolution.n_cell_types",
     "ref_scrna": "$.dataset.params.deconvolution.ref_deconvolution.reference_scrna",
     "ref_scrna_type_col": "$.dataset.params.deconvolution.ref_deconvolution.type_col_scrna",
+    "ref_scrna_type_map": "$.dataset.params.deconvolution.ref_deconvolution.type_map_scrna",
     "visium_hd": "$.dataset.params.data.hd"
 }
