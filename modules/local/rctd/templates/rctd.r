@@ -71,11 +71,10 @@ if(!cell_type_col %in% obs_cols) {
 }
 #read and clean up cell_types
 celltypes_sc <- as.character(adata_sc[['obs']][[cell_type_col]])
-if (${params.ref_scrna_type_map ? 'FALSE' : 'TRUE'}) {
-  celltypes_sc <- iconv(celltypes_sc,to="ASCII//TRANSLIT")
-  celltypes_sc <- gsub(pattern = "[^[:alnum:] ]", replacement = " ", x = celltypes_sc)
-  celltypes_sc <- gsub(pattern = " +", replacement = " ", x = celltypes_sc)
-}
+celltypes_sc <- iconv(celltypes_sc,to="ASCII//TRANSLIT")
+celltypes_sc <- gsub(pattern = "[^[:alnum:] ]", replacement = " ", x = celltypes_sc)
+celltypes_sc <- gsub(pattern = " +", replacement = " ", x = celltypes_sc)
+
 names(celltypes_sc) <- adata_sc[['obs_names']][['values']]
 celltypes_sc <- as.factor(celltypes_sc)
 
