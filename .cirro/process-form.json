@@ -208,6 +208,10 @@
                         "expression_profile": {
                             "type": "string",
                             "format": "file-path"
+                        },
+                        "contrast": {
+                            "type": "string",
+                            "description": "Optional sample group label (e.g. responder / non-responder) used for cross-sample contrasts"
                         }
                     },
                     "required": ["sample", "data_directory"]
