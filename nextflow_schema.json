@@ -445,7 +445,7 @@
         },
         "om_transmitter_params": {
             "type": "string",
-            "default": "{\"categories\": \"ligand\"}"
+            "default": "{\"categories\": [\"ligand\", \"ecm\", \"cell_surface_ligand\"]}"
         },
         "om_receiver_params": {
             "type": "string",
