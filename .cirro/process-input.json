@@ -19,6 +19,8 @@
         "cell_type_col": "$.dataset.params.deconvolution.cell_type_col"
     },
     "om_interaction_params": "$.dataset.params.spatial.sq_gr_ligrec_interactions_params",
+    "om_transmitter_params": "$.dataset.params.spatial.om_transmitter_params",
+    "om_receiver_params": "$.dataset.params.spatial.om_receiver_params",
     "ref_ligrec": "$.dataset.params.interact.ref_ligrec",
     "sq_gr_co_occurrence_interval": "$.dataset.params.spatial.sq_gr_co_occurrence_interval",
     "na_as_value": "$.dataset.params.spatial.na_as_value",

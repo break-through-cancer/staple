@@ -159,6 +159,18 @@
                         "title": "Omnipath options (e.g. '{\"resources\": \"CellPhoneDB\"}')",
                         "type": "string"
                     },
+                    "om_transmitter_params":{
+                        "title": "Omnipath transmitter (ligand side) options",
+                        "description": "JSON passed as transmitter_params to omnipath import_intercell_network",
+                        "type": "string",
+                        "default": "{\"categories\": [\"ligand\", \"ecm\", \"cell_surface_ligand\"]}"
+                    },
+                    "om_receiver_params":{
+                        "title": "Omnipath receiver (receptor side) options",
+                        "description": "JSON passed as receiver_params to omnipath import_intercell_network",
+                        "type": "string",
+                        "default": "{\"categories\": \"receptor\"}"
+                    },
                     "sq_gr_co_occurrence_interval":{
                         "title": "Number of distance bins to split co-occurrence analysis, or a list of intervals",
                         "type": "string",
