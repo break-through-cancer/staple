@@ -47,6 +47,13 @@ if __name__ == "__main__":
             )
 
     # Save to CSV
+    # one row per ligand-receptor pair: omnipath repeats a pair for every
+    # transmitter/receiver category it matches (e.g. ligand and ecm)
+    n_before = len(interactions)
+    interactions = interactions.drop_duplicates(subset=["source", "target"], keep="first")
+    if len(interactions) < n_before:
+        log.info(f"Dropped {n_before - len(interactions)} duplicate source-target rows")
+
     log.info(f"Saving {len(interactions)} interactions to omnipath.csv...")
     interactions.to_csv("omnipath.csv", index=False)
     log.info("Omnipath intercell network saved successfully.")
