@@ -32,6 +32,23 @@ def to_object_strings(df, name):
     if converted:
         log.info(f"converted nullable strings to object in .{name}: {converted}")
 
+
+def frames_in(mapping):
+    """Collect the DataFrames held in .obsm/.varm, so they can be converted too.
+
+    anndata requires each such DataFrame to carry an index equal to obs_names
+    (resp. var_names) and compares dtypes when checking that, so converting only
+    .obs/.var turns a file that was consistent on disk into one anndata refuses
+    to write back -- e.g. sopa writes per-cell channel means to
+    obsm['intensities'] with a nullable-string index.
+
+    Call this *before* converting .obs/.var: .obsm and .varm re-validate every
+    value on attribute access, so once the dtypes disagree even reading them
+    raises. The values are not copied on access, so converting what this returns
+    updates what the file will be written from.
+    """
+    return {key: value for key, value in mapping.items() if isinstance(value, pd.DataFrame)}
+
 adata_path = "${adata}"
 sample = "${meta.id}"
 metadata = "${meta}"
@@ -41,8 +58,16 @@ os.makedirs(sample, exist_ok=True)
 
 #read inputs
 adata = ad.read_h5ad(adata_path)
+obsm_frames = frames_in(adata.obsm)
+varm_frames = frames_in(adata.varm)
 to_object_strings(adata.obs, "obs")
 to_object_strings(adata.var, "var")
+for key, frame in obsm_frames.items():
+    to_object_strings(frame, f"obsm[{key}]")
+    frame.index = adata.obs_names
+for key, frame in varm_frames.items():
+    to_object_strings(frame, f"varm[{key}]")
+    frame.index = adata.var_names
 
 #when deconvolution is skipped, downstream steps (QC counts, squidpy, xsample) read obs['cell_type'];
 skip_deconvolution = "${params.deconvolve.skip}".lower() == "true"
